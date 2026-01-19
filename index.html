@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HoS Lern-Apps Dashboard</title>
+    <style>
+        :root {
+            /* -- HoS Light Theme (Paper Design) -- */
+            --bg: #f2f4f7;
+            --surface: #ffffff;
+            --ink: #1e293b;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            
+            /* Fach-Farben (Dezent) */
+            --de-accent: #ef4444; /* Rot für Deutsch */
+            --de-bg: #fef2f2;     /* Sehr helles Rot */
+            
+            --ma-accent: #3b82f6; /* Blau für Mathe */
+            --ma-bg: #eff6ff;     /* Sehr helles Blau */
+
+            --shadow-sm: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.06), 0 2px 4px -1px rgba(0,0,0,0.03);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.08), 0 4px 6px -2px rgba(0,0,0,0.04);
+            
+            --radius: 16px;
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: var(--font-sans);
+            background-color: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        /* --- Header & Navigation --- */
+        .app-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--line);
+            padding: 16px 0;
+            position: sticky; top: 0; z-index: 50;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .brand {
+            display: flex; align-items: center; gap: 14px;
+        }
+        .logo-img {
+            width: 52px; height: 52px; object-fit: contain;
+            border-radius: 12px; background: var(--bg);
+            border: 1px solid var(--line);
+        }
+        .brand-text h1 { margin: 0; font-size: 19px; font-weight: 800; letter-spacing: -0.5px; color: var(--ink); }
+        .brand-text p { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+        /* Suchleiste */
+        .search-wrapper {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px 16px 12px 44px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            font-size: 14px;
+            color: var(--ink);
+            background: var(--bg);
+            transition: all 0.2s;
+        }
+        .search-input:focus {
+            outline: none;
+            background: white;
+            border-color: var(--ma-accent); /* Neutrales Fokus-Blau */
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+        .search-icon {
+            position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+            font-size: 16px; opacity: 0.5; pointer-events: none;
+        }
+
+        .portal-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--line);
+            background: var(--surface);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--ink);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .portal-link:hover {
+            border-color: var(--ma-accent);
+        }
+
+        /* --- Sektionen --- */
+        .section { margin: 40px 0; }
+        
+        .section-header {
+            display: flex; align-items: center; gap: 12px;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid transparent;
+        }
+        .section-header h2 { margin: 0; font-size: 20px; font-weight: 700; }
+        .count-badge {
+            font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px;
+            background: var(--line); color: var(--muted);
+        }
+
+        /* Farb-Themen für Sektionen */
+        .sec-de .section-header { border-color: rgba(239, 68, 68, 0.2); }
+        .sec-de h2 { color: var(--de-accent); }
+        
+        .sec-ma .section-header { border-color: rgba(59, 130, 246, 0.2); }
+        .sec-ma h2 { color: var(--ma-accent); }
+
+        /* --- Grid & Cards --- */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            padding: 20px;
+            display: flex; flex-direction: column; gap: 12px;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* --- HOVER EFFEKTE (NEU) --- */
+        
+        /* Deutsch: Roter Hintergrund + Rahmen bei Hover */
+        .card.de:hover {
+            background-color: var(--de-bg);
+            border-color: var(--de-accent);
+        }
+        /* Das Icon bleibt weiß/farbig, wird aber etwas kräftiger */
+        .card.de:hover .icon-box {
+            background: white;
+            border-color: var(--de-accent);
+        }
+
+        /* Mathe: Blauer Hintergrund + Rahmen bei Hover */
+        .card.ma:hover {
+            background-color: var(--ma-bg);
+            border-color: var(--ma-accent);
+        }
+        .card.ma:hover .icon-box {
+            background: white;
+            border-color: var(--ma-accent);
+        }
+
+
+        .card-top {
+            display: flex; justify-content: space-between; align-items: flex-start;
+        }
+        
+        .icon-box {
+            width: 48px; height: 48px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 24px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        /* Card Varianten (Standard Zustand) */
+        .card.de .icon-box { background: var(--de-bg); color: var(--de-accent); border-color: rgba(239, 68, 68, 0.1); }
+        .card.ma .icon-box { background: var(--ma-bg); color: var(--ma-accent); border-color: rgba(59, 130, 246, 0.1); }
+
+        .card h3 { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+        .card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+        .new-badge {
+            position: absolute; top: 12px; right: 12px;
+            background: var(--ink); color: white;
+            font-size: 10px; font-weight: 700; text-transform: uppercase;
+            padding: 4px 8px; border-radius: 6px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 60px; padding: 40px 0;
+            text-align: center; color: var(--muted);
+            font-size: 13px; border-top: 1px solid var(--line);
+        }
+        
+        /* Utility: Verstecken beim Filtern */
+        .hidden { display: none !important; }
+
+        @media (max-width: 600px) {
+            .header-content { flex-direction: column; align-items: stretch; }
+            .search-wrapper { max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="app-header">
+        <div class="container header-content">
+            <div class="brand">
+                <img src="/chatisthisreal.png" alt="Logo" class="logo-img" onerror="this.style.display='none'">
+                <div class="brand-text">
+                    <h1>HoS Lern-Apps</h1>
+                    <p>Digitale Übungen für Unterricht & Freiarbeit</p>
+                </div>
+            </div>
+            
+            <div class="search-wrapper">
+                <span class="search-icon">🔎</span>
+                <input type="text" id="searchInput" class="search-input" placeholder="Suche nach Thema (z.B. Zeitformen, Körper)...">
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        
+        <div class="section sec-de" id="sec-deutsch">
+            <div class="section-header">
+                <h2>Deutsch</h2>
+                <span class="count-badge" id="count-de">0</span>
+            </div>
+            
+            <div class="grid" id="grid-deutsch"></div>
+        </div>
+
+        <div class="section sec-ma" id="sec-mathe">
+            <div class="section-header">
+                <h2>Mathematik</h2>
+                <span class="count-badge" id="count-ma">0</span>
+            </div>
+
+            <div class="grid" id="grid-mathe"></div>
+        </div>
+
+    </div>
+
+    <footer>
+        HoS Apps • Entwickelt für die PMS Dobl
+    </footer>
+
+    <script>
+        const APP_CARDS = {
+            deutsch: [
+                {
+                    href: "3dmaerchengenerator.html",
+                    icon: "🧚‍♀️",
+                    title: "3D Märchen-Generator",
+                    description: "Interaktive Würfel für kreative Schreibanlässe. Helden, Orte und Bösewichte kombinieren.",
+                    keywords: "märchen schreiben geschichten würfel generator",
+                    isNew: true
+                },
+                {
+                    href: "Argument.html",
+                    icon: "🧩",
+                    title: "Argumente bauen",
+                    description: "Argumente aus Bausteinen zusammensetzen – erkenne die Störbausteine.",
+                    keywords: "argumentieren erörterung meinung begründung"
+                },
+				{
+                    href: "ArgumenteWaage.html",
+                    icon: "⚖️",
+                    title: "Argumenten Waage",
+                    description: "Ziehe die Karte auf die richtige Seite!",
+                    keywords: "argumentieren erörterung meinung begründung"
+                },
+                {
+                    href: "FremdwortGenerator.html",
+                    icon: "📚",
+                    title: "Fremdwort-Generator",
+                    description: "Begriffe verstehen & korrekt im Satz verwenden.",
+                    keywords: "fremdwörter sprache wortschatz bedeutung"
+                },
+                {
+                    href: "durchgeschuettelt.html",
+                    icon: "🫨",
+                    title: "Fremdwörter geschüttelt",
+                    description: "Erkennst du den Begriff im Buchstabensalat?",
+                    keywords: "buchstabensalat rätsel wörter"
+                },
+                {
+                    href: "ZeitformenQuiz.html",
+                    icon: "⏳",
+                    title: "Zeitformen-Quiz",
+                    description: "Bestimme die Zeitform: Präsens, Präteritum, Perfekt & Futur.",
+                    keywords: "zeiten grammatik präsens präteritum futur"
+                },
+                {
+                    href: "Speedrunde.html",
+                    icon: "⚡",
+                    title: "Speedrunde",
+                    description: "60-Sekunden-Quiz: Wie viele Grammatik-Fragen schaffst du?",
+                    keywords: "schnell quiz spiel grammatik"
+                },
+                {
+                    href: "memorypassiv.html",
+                    icon: "🎴",
+                    title: "Memory Aktiv–Passiv",
+                    description: "Finde die passenden Paare. Spielerisch Grammatik üben.",
+                    keywords: "aktiv passiv memory spiel"
+                },
+                {
+                    href: "montessori-wortarten2.html",
+                    icon: "🔴",
+                    title: "Wortarten-Training",
+                    description: "Bestimme Wortarten nach Maria Montessori Symbolen.",
+                    keywords: "wortarten nomen verben montessori symbole"
+                }
+            ],
+            mathe: [
+                {
+                    href: "dreiecke.html",
+                    icon: "🔺",
+                    title: "Dreiecke & Winkel",
+                    description: "Spitz, recht, stumpf erkennen und sortieren.",
+                    keywords: "geometrie dreieck winkel spitz stumpf"
+                },
+                {
+                    href: "koerperbauen.html",
+                    icon: "🧲",
+                    title: "Körpernetze bauen",
+                    description: "Netze für Zylinder & Kegel frei bauen mit Snap-Funktion.",
+                    keywords: "geometrie körper netze basteln 3d"
+                },
+                {
+                    href: "3dkoerperwerkstatt3.html",
+                    icon: "🧠",
+                    title: "3D KörperCheck",
+                    description: "Volumen & Oberfläche berechnen – üben und prüfen.",
+                    keywords: "volumen oberfläche formeln 3d raum"
+                }
+            ]
+        };
+
+        function buildCard(card, category) {
+            const link = document.createElement('a');
+            link.href = card.href;
+            link.className = `card ${category}`;
+            link.dataset.keywords = card.keywords || "";
+
+            if (card.isNew) {
+                const badge = document.createElement('div');
+                badge.className = 'new-badge';
+                badge.textContent = 'Neu';
+                link.appendChild(badge);
+            }
+
+            const top = document.createElement('div');
+            top.className = 'card-top';
+            const icon = document.createElement('div');
+            icon.className = 'icon-box';
+            icon.textContent = card.icon;
+            top.appendChild(icon);
+
+            const content = document.createElement('div');
+            const title = document.createElement('h3');
+            title.textContent = card.title;
+            const description = document.createElement('p');
+            description.textContent = card.description;
+            content.append(title, description);
+
+            link.append(top, content);
+            return link;
+        }
+
+        function renderCards() {
+            const germanGrid = document.getElementById('grid-deutsch');
+            const mathGrid = document.getElementById('grid-mathe');
+            germanGrid.innerHTML = '';
+            mathGrid.innerHTML = '';
+
+            APP_CARDS.deutsch.forEach(card => germanGrid.appendChild(buildCard(card, 'de')));
+            APP_CARDS.mathe.forEach(card => mathGrid.appendChild(buildCard(card, 'ma')));
+        }
+
+        // --- Suchfunktion ---
+        const searchInput = document.getElementById('searchInput');
+        const sections = document.querySelectorAll('.section');
+
+        function updateCounts() {
+            document.getElementById('count-de').textContent = document.querySelectorAll('#grid-deutsch .card:not(.hidden)').length;
+            document.getElementById('count-ma').textContent = document.querySelectorAll('#grid-mathe .card:not(.hidden)').length;
+        }
+
+        function filterCards(term) {
+            const cards = document.querySelectorAll('.card');
+
+            cards.forEach(card => {
+                // Suche in Titel, Text und versteckten Keywords
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const text = card.querySelector('p').textContent.toLowerCase();
+                const keywords = card.getAttribute('data-keywords') || "";
+
+                const match = title.includes(term) || text.includes(term) || keywords.includes(term);
+
+                if (match) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+
+            // Leere Sektionen ausblenden
+            sections.forEach(sec => {
+                const visibleCards = sec.querySelectorAll('.card:not(.hidden)').length;
+                sec.style.display = visibleCards > 0 ? 'block' : 'none';
+            });
+
+            updateCounts();
+        }
+
+        searchInput.addEventListener('input', (e) => {
+            filterCards(e.target.value.toLowerCase());
+        });
+
+        // Init
+        renderCards();
+        updateCounts();
+    </script>
+</body>
+</html>
